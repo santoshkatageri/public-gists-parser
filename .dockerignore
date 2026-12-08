@@ -1,0 +1,27 @@
+# Version control
+.git/
+.gitignore
+
+# Python environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Test files and artifacts
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+requirements-dev.txt
+
+# Local configuration
+.env
+.env.*
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Documentation
+README.md
