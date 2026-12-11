@@ -1,13 +1,13 @@
 # Self-hosted runner for havcon-dev
 
 The `deploy` job in `.github/workflows/ci-ghcr.yml` runs on a self-hosted runner
-labelled `havcon-dev`, because GitHub-hosted runners cannot reach the Multipass
-K3s cluster on the Mac. Build, test and the GHCR push still run on GitHub-hosted runners.
+labelled `havcon-dev`, because GitHub-hosted runners cannot reach the kind
+cluster (Docker on OrbStack) on the Mac. Build, test and the GHCR push still run on GitHub-hosted runners.
 
 ## Prerequisites on the Mac
 
 - The havcon-dev cluster is up and `~/.kube/havcon-dev.yaml` exists.
-- `kubectl` is installed: `KUBECONFIG=~/.kube/havcon-dev.yaml kubectl get nodes` works.
+- `kubectl` is installed: `KUBECONFIG=~/.kube/havcon-dev.yaml kubectl get nodes` works (context `kind-havcon-dev`).
 - The GHCR package is readable by the cluster (see below).
 
 ## Register the runner
@@ -52,9 +52,12 @@ workflows" to require approval for all outside collaborators, so a fork PR canno
 After a push to `main`:
 
     KUBECONFIG=~/.kube/havcon-dev.yaml kubectl -n gist-api get pods
-    curl http://<node-ip>:30080/_health
+    kubectl -n gist-api port-forward svc/gist-api 8080:80 &
+    curl http://localhost:8080/_health
 
-`<node-ip>` comes from `multipass list`.
+The Service is a NodePort on 30080, but kind nodes are Docker containers, so that port is only
+reachable from the Mac if the cluster was created with an `extraPortMappings` entry for it.
+Port-forward works either way.
 
 ## Manual deploy
 

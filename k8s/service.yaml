@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: gist-api
 spec:
-  # NodePort so the API is reachable from the Mac at http://<node-ip>:30080
+  # NodePort 30080; on kind, reach it with kubectl port-forward unless extraPortMappings is set
   type: NodePort
   selector:
     app.kubernetes.io/name: gist-api
