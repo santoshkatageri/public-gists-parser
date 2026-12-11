@@ -96,7 +96,7 @@ FastAPI provides the HTTP API, Uvicorn serves the application, and HTTPX handles
 ## Design Decisions and Limitations
 
 - The original GitHub Gist objects are preserved to avoid unnecessary response transformations.
-- Unauthenticated requests are subject to GitHub's API rate limits.
+- Requests are unauthenticated by default and limited by GitHub to 60 per hour per IP. Set the optional `GITHUB_TOKEN` environment variable (a token with no scopes is enough for public gists) to raise the limit to 5,000 per hour. The token is never logged or returned.
 - The current implementation retrieves the first page of Gists. Pagination is not implemented.
 - Automatic retries and caching are intentionally excluded to keep the solution simple and stateless.
 - Direct dependencies are version-pinned, while transitive dependencies are resolved during installation.
