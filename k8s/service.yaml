@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: gist-api
 spec:
-  # NodePort 30080; on kind, reach it with kubectl port-forward unless extraPortMappings is set
+  # NodePort 30080; on kind, reach it with kubectl port-forward
   type: NodePort
   selector:
     app.kubernetes.io/name: gist-api

@@ -5,3 +5,7 @@ resources:
   - namespace.yaml
   - deployment.yaml
   - service.yaml
+images:
+  - name: ghcr.io/santoshkatageri/public-gists-parser
+    # Rewritten by the bump-manifest job in .github/workflows/ci-ghcr.yml
+    newTag: main

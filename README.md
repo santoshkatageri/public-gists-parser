@@ -107,4 +107,4 @@ FastAPI provides the HTTP API, Uvicorn serves the application, and HTTPX handles
 
 ## Deployment
 
-Pushes to `main` run tests, publish the image to GHCR, and deploy the Kubernetes manifests in `k8s/` to the havcon-dev cluster through a self-hosted runner. See [docs/self-hosted-runner.md](docs/self-hosted-runner.md).
+Pushes to `main` run tests, publish the image to GHCR, and update the Kubernetes manifests in `k8s/`, which are deployed to the havcon-dev cluster by Argo CD running in the cluster. See [docs/gitops-deploy.md](docs/gitops-deploy.md).
