@@ -85,7 +85,7 @@ jobs:
     needs: publish-image
     # Only deploy from main. Tag builds publish an image but do not deploy.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    # Self-hosted runner on the Mac that runs the Multipass K3s cluster.
+    # Self-hosted runner on the Mac that runs the kind cluster.
     # GitHub-hosted runners cannot reach that cluster.
     runs-on: [self-hosted, havcon-dev]
     environment: havcon-dev
