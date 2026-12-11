@@ -103,4 +103,4 @@ FastAPI provides the HTTP API, Uvicorn serves the application, and HTTPX handles
 
 ## Reference
 
-[GitHub REST API — List Gists for a user](https://docs.github.com/en/rest/gists/gists#list-gists-for-a-user)
+[GitHub REST API — List Gists for a user](https://docs.github.com/en/rest/gists/gists#list-gists-for-a-user)<-r requirements.txt cicd dry run Fri Dec 11 22:19:59 IST 2026 -->
