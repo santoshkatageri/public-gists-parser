@@ -79,3 +79,40 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to havcon-dev
+    needs: publish-image
+    # Only deploy from main. Tag builds publish an image but do not deploy.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Self-hosted runner on the Mac that runs the Multipass K3s cluster.
+    # GitHub-hosted runners cannot reach that cluster.
+    runs-on: [self-hosted, havcon-dev]
+    environment: havcon-dev
+    concurrency:
+      group: deploy-havcon-dev
+      cancel-in-progress: false
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Point kubectl at the havcon-dev cluster
+        run: echo "KUBECONFIG=$HOME/.kube/havcon-dev.yaml" >> "$GITHUB_ENV"
+
+      - name: Check cluster is reachable
+        run: kubectl get nodes
+
+      - name: Apply manifests
+        run: kubectl apply -k k8s/
+
+      - name: Roll out the image built for this commit
+        run: |
+          TAG="sha-${GITHUB_SHA::7}"
+          kubectl -n gist-api set image deployment/gist-api gist-api="${IMAGE}:${TAG}"
+          kubectl -n gist-api rollout status deployment/gist-api --timeout=180s
+
+      - name: Show result
+        if: always()
+        run: kubectl -n gist-api get deploy,pods,svc -o wide

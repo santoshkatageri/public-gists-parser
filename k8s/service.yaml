@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gist-api
+  namespace: gist-api
+  labels:
+    app.kubernetes.io/name: gist-api
+spec:
+  # NodePort so the API is reachable from the Mac at http://<node-ip>:30080
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: gist-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

@@ -104,3 +104,7 @@ FastAPI provides the HTTP API, Uvicorn serves the application, and HTTPX handles
 ## Reference
 
 [GitHub REST API — List Gists for a user](https://docs.github.com/en/rest/gists/gists#list-gists-for-a-user)
+
+## Deployment
+
+Pushes to `main` run tests, publish the image to GHCR, and deploy the Kubernetes manifests in `k8s/` to the havcon-dev cluster through a self-hosted runner. See [docs/self-hosted-runner.md](docs/self-hosted-runner.md).
