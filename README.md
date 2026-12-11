@@ -105,6 +105,8 @@ FastAPI provides the HTTP API, Uvicorn serves the application, and HTTPX handles
 
 [GitHub REST API — List Gists for a user](https://docs.github.com/en/rest/gists/gists#list-gists-for-a-user)
 
-## Deployment
+## CI and deployment
 
-Pushes to `main` run tests, publish the image to GHCR, and update the Kubernetes manifests in `k8s/`, which are deployed to the havcon-dev cluster by Argo CD running in the cluster. See [docs/gitops-deploy.md](docs/gitops-deploy.md).
+This repository holds the source, the Dockerfile and the tests. On every push to `main` (and on manual dispatch), GitHub Actions runs the tests and publishes `ghcr.io/santoshkatageri/public-gists-parser:sha-<short>`. It does not deploy anything.
+
+Deployment is GitOps and lives in [`santoshkatageri/ship-boring-ops`](https://github.com/santoshkatageri/ship-boring-ops). Argo CD Image Updater watches GHCR for new `sha-*` tags and writes the newest one back to that repository, and Argo CD syncs the cluster from it.
