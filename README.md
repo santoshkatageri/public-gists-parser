@@ -96,11 +96,17 @@ FastAPI provides the HTTP API, Uvicorn serves the application, and HTTPX handles
 ## Design Decisions and Limitations
 
 - The original GitHub Gist objects are preserved to avoid unnecessary response transformations.
-- Unauthenticated requests are subject to GitHub's API rate limits.
+- Requests are unauthenticated by default and limited by GitHub to 60 per hour per IP. Set the optional `GITHUB_TOKEN` environment variable (a token with no scopes is enough for public gists) to raise the limit to 5,000 per hour. The token is never logged or returned.
 - The current implementation retrieves the first page of Gists. Pagination is not implemented.
 - Automatic retries and caching are intentionally excluded to keep the solution simple and stateless.
 - Direct dependencies are version-pinned, while transitive dependencies are resolved during installation.
 
 ## Reference
 
-[GitHub REST API — List Gists for a user](https://docs.github.com/en/rest/gists/gists#list-gists-for-a-user)<-r requirements.txt cicd dry run Fri Dec 11 22:19:59 IST 2026 -->
+[GitHub REST API — List Gists for a user](https://docs.github.com/en/rest/gists/gists#list-gists-for-a-user)
+
+## CI and deployment
+
+This repository holds the source, the Dockerfile and the tests. On every push to `main` (and on manual dispatch), GitHub Actions runs the tests and publishes `ghcr.io/santoshkatageri/public-gists-parser:sha-<short>`. It does not deploy anything.
+
+Deployment is GitOps and lives in [`santoshkatageri/ship-boring-ops`](https://github.com/santoshkatageri/ship-boring-ops). Argo CD Image Updater watches GHCR for new `sha-*` tags and writes the newest one back to that repository, and Argo CD syncs the cluster from it.

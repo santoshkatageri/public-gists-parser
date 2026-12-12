@@ -5,7 +5,9 @@ import httpx
 from app.github_client import get_public_gists
 
 
-def test_get_public_gists():
+def test_get_public_gists(monkeypatch):
+
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
 
     mock_gists = [
         {
@@ -64,3 +66,41 @@ def test_get_public_gists_empty():
         result = get_public_gists("octocat")
 
     assert result == []
+
+
+def _ok_response():
+    return httpx.Response(
+        status_code=200,
+        json=[],
+        request=httpx.Request(
+            "GET", "https://api.github.com/users/octocat/gists"
+        ),
+    )
+
+
+def test_token_is_sent_when_configured(monkeypatch):
+
+    monkeypatch.setenv("GITHUB_TOKEN", "  test-token  ")
+
+    with patch(
+        "app.github_client.httpx.get",
+        return_value=_ok_response(),
+    ) as mock_get:
+        get_public_gists("octocat")
+
+    headers = mock_get.call_args.kwargs["headers"]
+    assert headers["Authorization"] == "Bearer test-token"
+
+
+def test_no_authorization_header_without_token(monkeypatch):
+
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.setenv("GITHUB_TOKEN", "   ")
+
+    with patch(
+        "app.github_client.httpx.get",
+        return_value=_ok_response(),
+    ) as mock_get:
+        get_public_gists("octocat")
+
+    assert "Authorization" not in mock_get.call_args.kwargs["headers"]
