@@ -17,4 +17,4 @@ htmlcov/
 # IDE and OS files
 .vscode/
 .idea/
-.DS_Store
+.DS_Store.havcon-worktrees/
