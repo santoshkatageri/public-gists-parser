@@ -4,6 +4,7 @@ This repo uses the Havcon 7-stage pipeline. Skills live in `.agents/skills/` (00
 
 ## Axiom 0: GitOps
 - Git is the source of truth. No direct cluster, VM, or database mutations; changes ship as PRs.
+- Use infrastructure as code for all cloud resources. Default to Terraform. When the user chooses OpenTofu or Pulumi, set HAVCON_IAC_TOOL in the deployment job’s env to opentofu or pulumi. Use one tool per state and review any migration separately. This project uses Terraform. Import existing resources before changing them. Review the plan and apply only the saved plan through GitOps. Keep state and plan files out of Git.
 - Pin images by digest or semver tag and actions by SHA. Never `@main` or `:latest`.
 
 ## Commands
