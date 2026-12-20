@@ -36,7 +36,3 @@ import {
   to = google_project_iam_custom_role.release
   id = "projects/havcon/roles/gistsParserRelease"
 }
-import {
-  to = google_project_iam_member.release
-  id = "havcon projects/havcon/roles/gistsParserRelease ${local.deployer} ParserServiceOnly"
-}
