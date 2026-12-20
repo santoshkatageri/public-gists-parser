@@ -50,16 +50,14 @@ resource "google_artifact_registry_repository_iam_member" "writer" {
 resource "google_project_iam_custom_role" "release" {
   role_id     = "gistsParserRelease"
   title       = "Parser service release"
-  permissions = ["run.services.create", "run.services.get", "run.services.update", "run.services.setIamPolicy"]
+  permissions = ["run.services.get", "run.services.update"]
 }
-resource "google_project_iam_member" "release" {
-  project = "havcon"
-  role    = google_project_iam_custom_role.release.name
-  member  = local.deployer
-  condition {
-    title      = "ParserServiceOnly"
-    expression = "resource.name.endsWith('/locations/asia-south1/services/public-gists-parser')"
-  }
+resource "google_cloud_run_v2_service_iam_member" "release" {
+  project  = "havcon"
+  location = "asia-south1"
+  name     = "public-gists-parser"
+  role     = google_project_iam_custom_role.release.name
+  member   = local.deployer
 }
 
 resource "google_storage_bucket" "state" {

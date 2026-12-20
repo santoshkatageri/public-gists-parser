@@ -22,4 +22,4 @@ Review the source commit, successful image build and GHCR digest. Change `servic
 
 To roll back, restore the previous digest in a new PR. Deleting the workflow does not remove the service. A failed readiness check requires investigation before another release.
 
-Before the first service merge, review and apply the infrastructure plan granting the deployer read-only polling of Cloud Run operations in this project. The service-specific role cannot read operation names. Its setIamPolicy permission is required by Cloud Run to disable the invoker check. No Cloud Run service existed at adoption. If one is provisioned separately, import it before applying the service plan.
+An administrator bootstrapped the initial public service using a reviewed Terraform plan. The release account can read and update only the existing parser service. It cannot create services or change their IAM policies. The separate read-only operation role lets Terraform monitor updates. If the service must be recreated, an administrator must review the bootstrap plan and restore the service binding afterward.
