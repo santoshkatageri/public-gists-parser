@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - deploy/cloudrun-service.yaml
+      - deploy/service/**
       - .github/workflows/deploy-cloudrun.yml
 
 permissions:
@@ -16,6 +16,9 @@ jobs:
   promote:
     runs-on: ubuntu-24.04
     environment: production
+    defaults:
+      run:
+        working-directory: deploy/service
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -25,20 +28,29 @@ jobs:
         with:
           workload_identity_provider: projects/1004295067477/locations/global/workloadIdentityPools/gists-actions/providers/github
           service_account: gists-deploy@havcon.iam.gserviceaccount.com
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.16.4
+          terraform_wrapper: false
       - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f
-      - name: Mirror the reviewed release and verify its digest
+      - name: Mirror the pinned image to Artifact Registry
         run: |
           set -euo pipefail
-          image=$(awk '/- image:/ {print $3}' deploy/cloudrun-service.yaml)
-          digest=${image##*@}
+          digest=$(jq -er .digest release.auto.tfvars.json)
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-          [[ "$image" == "asia-south1-docker.pkg.dev/havcon/gists/public-gists-parser@$digest" ]]
+          image=asia-south1-docker.pkg.dev/havcon/gists/public-gists-parser
           gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin asia-south1-docker.pkg.dev
-          docker buildx imagetools create -t "${image%@*}:${digest#*:}" "ghcr.io/santoshkatageri/public-gists-parser@$digest"
-          docker buildx imagetools inspect "$image"
-      - name: Reconcile production and check readiness
+          docker buildx imagetools create -t "$image:${digest#*:}" "ghcr.io/santoshkatageri/public-gists-parser@$digest"
+          docker buildx imagetools inspect "$image@$digest"
+      - name: Plan the reviewed release
+        run: |
+          terraform init -input=false -lockfile=readonly
+          terraform validate
+          terraform plan -input=false -out=release.tfplan
+      - name: Apply the saved plan
+        run: terraform apply -input=false release.tfplan
+      - name: Check production readiness
         run: |
           set -euo pipefail
-          gcloud run services replace deploy/cloudrun-service.yaml --project havcon --region asia-south1 --quiet
-          url=$(gcloud run services describe public-gists-parser --project havcon --region asia-south1 --format='value(status.url)')
+          url=$(terraform output -raw url)
           curl --fail --retry 5 --retry-all-errors "$url/_health" | jq -e '.status == "ok"'
