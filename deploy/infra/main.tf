@@ -80,3 +80,15 @@ resource "google_storage_bucket_iam_member" "service_state" {
   role   = "roles/storage.objectAdmin"
   member = local.deployer
 }
+
+# Operations have their own resource names, separate from the service.
+resource "google_project_iam_custom_role" "poll" {
+  role_id     = "gistsOperationReader"
+  title       = "Read Cloud Run release operations"
+  permissions = ["run.operations.get"]
+}
+resource "google_project_iam_member" "poll" {
+  project = "havcon"
+  role    = google_project_iam_custom_role.poll.name
+  member  = local.deployer
+}

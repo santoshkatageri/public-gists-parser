@@ -21,3 +21,5 @@ After review, the authorized operator applies that exact plan using `terraform -
 Review the source commit, successful image build and GHCR digest. Change `service/release.auto.tfvars.json` in a PR. The main branch workflow mirrors the selected artifact, verifies the digest, plans the service, applies the saved plan and checks `/_health`. It has access only to the service state bucket. The API is public and uses anonymous GitHub requests.
 
 To roll back, restore the previous digest in a new PR. Deleting the workflow does not remove the service. A failed readiness check requires investigation before another release.
+
+Before the first service merge, review and apply the infrastructure plan granting the deployer read-only polling of Cloud Run operations in this project. The service-specific role cannot read operation names. Its setIamPolicy permission is required by Cloud Run to disable the invoker check. No Cloud Run service existed at adoption. If one is provisioned separately, import it before applying the service plan.
