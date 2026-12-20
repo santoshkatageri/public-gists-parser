@@ -6,7 +6,7 @@ Users need a visual way to explore GitHub Gists for any username, including file
 ## Measuring Success
 - Successful search for any valid GitHub username via web UI.
 - Display of gist files, languages, and raw previews.
-- Zero regression on existing JSON API.
+- Existing API contracts pass in `tests/test_api.py` and `tests/test_github_client.py`.
 
 ## Desired Behavior
 1. User visits `/`.

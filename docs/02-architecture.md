@@ -6,7 +6,7 @@
 - **External**: GitHub REST API.
 
 ## Topology
-- Deployed on **Google Cloud Run (asia-south1)**.
+- Production target is **Google Cloud Run (asia-south1)**.
 - Publicly accessible via HTTPS.
 - Workload Identity Federation for GitHub Actions deployment.
 
@@ -15,5 +15,15 @@
 
 ## Security & Identity
 - Non-root container.
-- Secret management via Cloud Run for `GITHUB_TOKEN`.
+- Production uses anonymous GitHub API access. No GitHub token is mounted.
 - Scale-to-zero enabled.
+
+## Production identity
+
+The provider `projects/1004295067477/locations/global/workloadIdentityPools/gists-actions/providers/github` uses GitHub Actions OIDC. Its verified attribute condition is
+
+```
+assertion.repository_id=='1489624977' && assertion.repository_owner_id=='20514511' && assertion.ref=='refs/heads/main' && assertion.event_name=='push' && assertion.workflow_ref=='santoshkatageri/public-gists-parser/.github/workflows/deploy-cloudrun.yml@refs/heads/main' && assertion.environment=='production'
+```
+
+The deployer can write to the gists registry and act as the dedicated runtime account. A release PR changes the pinned digest. Reverting that change rolls back the release.

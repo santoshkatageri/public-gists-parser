@@ -17,7 +17,7 @@
 - Typecheck: `TODO`
 
 ## Global State & Risks
-- `os.environ.get("GITHUB_TOKEN")` used for auth.
+- `os.environ.get("GITHUB_TOKEN")` is optional. Production uses anonymous requests and shares the upstream rate limit.
 - Synchronous `httpx.get` calls in `github_client.py` (blocking).
 
 ## Strangler Seams
