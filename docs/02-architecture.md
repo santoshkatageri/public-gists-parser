@@ -27,3 +27,5 @@ assertion.repository_id=='1489624977' && assertion.repository_owner_id=='2051451
 ```
 
 The deployer can write to the gists registry and act as the dedicated runtime account. A release PR changes the pinned digest. Reverting that change rolls back the release.
+
+Terraform manages the APIs, registry, service accounts, identity federation, IAM bindings, remote state buckets and Cloud Run service. The infrastructure and application use separate state and permissions. GitHub Actions can apply the reviewed service configuration. Infrastructure changes require a separately reviewed administrator plan.
